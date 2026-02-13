@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Will You Be My Valentine? 💖</title>
+  <style>
+    :root {
+      --pink-1: #ffd6e7;
+      --pink-2: #ffc2db;
+      --pink-3: #ff9fc6;
+      --text: #7a1f4d;
+      --yes: #ff4f9a;
+      --yes-dark: #e73c86;
+      --no: #ffffff;
+      --shadow: 0 10px 25px rgba(194, 58, 124, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+      touch-action: manipulation;
+      background: linear-gradient(160deg, var(--pink-1), var(--pink-2), var(--pink-3));
+    }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      position: relative;
+    }
+
+    .card {
+      width: min(95vw, 700px);
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(6px);
+      border-radius: 28px;
+      padding: clamp(20px, 5vw, 40px);
+      box-shadow: var(--shadow);
+      text-align: center;
+      animation: floatIn 900ms ease;
+      position: relative;
+      z-index: 5;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(1.9rem, 7vw, 3.2rem);
+      line-height: 1.2;
+      text-wrap: balance;
+      animation: softBounce 2.2s ease-in-out infinite;
+    }
+
+    .buttons {
+      position: relative;
+      min-height: 180px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 26px;
+      font-size: clamp(1rem, 4vw, 1.2rem);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(130, 26, 74, 0.2);
+      transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    #yesBtn {
+      background: var(--yes);
+      color: #fff;
+      position: relative;
+      z-index: 4;
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    #yesBtn:hover {
+      background: var(--yes-dark);
+      box-shadow: 0 12px 20px rgba(181, 27, 88, 0.35);
+    }
+
+    #noBtn {
+      background: var(--no);
+      color: #a3316a;
+      position: absolute;
+      left: 62%;
+      top: 58%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+
+    .tease {
+      margin-top: 18px;
+      font-size: clamp(0.95rem, 3.6vw, 1.1rem);
+      min-height: 1.4em;
+      font-weight: 600;
+    }
+
+    .download-wrap {
+      margin-top: 14px;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.35);
+      color: #8f205b;
+      font-weight: 700;
+      font-size: clamp(0.9rem, 3.6vw, 1rem);
+      padding: 10px 18px;
+      text-decoration: none;
+      transition: transform 200ms ease, background 200ms ease;
+    }
+
+    .download-btn:hover,
+    .download-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      background: linear-gradient(180deg, #ffbfd9 0%, #ff90bf 100%);
+      padding: clamp(18px, 5vw, 48px);
+      text-align: center;
+      color: #6f0f43;
+    }
+
+    .overlay.show {
+      display: grid;
+      animation: fadeIn 500ms ease;
+    }
+
+    .letter {
+      width: min(95vw, 760px);
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 24px;
+      padding: clamp(18px, 4vw, 32px);
+      box-shadow: var(--shadow);
+      line-height: 1.6;
+    }
+
+    .letter h2 {
+      margin-top: 0;
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+    }
+
+    .letter p {
+      font-size: clamp(1rem, 3.8vw, 1.2rem);
+      margin: 8px 0;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9;
+      display: none;
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -30px;
+      font-size: clamp(18px, 4vw, 30px);
+      opacity: 0.85;
+      animation: rise linear forwards;
+      filter: drop-shadow(0 4px 4px rgba(130, 30, 74, 0.2));
+    }
+
+    @keyframes rise {
+      0% {
+        transform: translateY(0) scale(0.9) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(var(--drift, 0px)) scale(1.2) rotate(20deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes floatIn {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes softBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(var(--yes-scale, 1)); }
+      50% { transform: scale(calc(var(--yes-scale, 1) * 1.04)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <h1>Will you be my Valentine? 💖</h1>
+    <div class="buttons" id="buttonArea">
+      <button class="btn" id="yesBtn" type="button">YES 💕</button>
+      <button class="btn" id="noBtn" type="button" aria-label="No">No 🙈</button>
+    </div>
+    <p class="tease" id="teaseMsg"></p>
+    <div class="download-wrap">
+      <button class="download-btn" id="downloadBtn" type="button" aria-label="Download this Valentine game as an HTML file">
+        Download this game 💾
+      </button>
+    </div>
+  </main>
+
+  <canvas id="confettiCanvas"></canvas>
+  <div class="hearts" id="heartsLayer"></div>
+
+  <section class="overlay" id="loveOverlay" aria-hidden="true">
+    <article class="letter">
+      <h2>YAY! You said YES! 💘</h2>
+      <p>My heart just did the happiest little dance. ✨</p>
+      <p>
+        Thank you for making this moment magical. You are my favorite smile,
+        my favorite laugh, and my favorite person.
+      </p>
+      <p>Forever your Valentine. 💞</p>
+    </article>
+  </section>
+
+  <script>
+    // Elements
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const teaseMsg = document.getElementById('teaseMsg');
+    const buttonArea = document.getElementById('buttonArea');
+    const loveOverlay = document.getElementById('loveOverlay');
+    const heartsLayer = document.getElementById('heartsLayer');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // Game state
+    let failedNoAttempts = 0;
+    let yesScale = 1;
+    let heartTimer = null;
+    let audioCtx = null;
+    let musicInterval = null;
+
+    const teaseLines = [
+      'Aww, not so fast! 🙈',
+      'Nope nope nope~ try again! 💫',
+      'Your finger is too slow! 😘',
+      'That button is feeling shy! 🫣',
+      'Okay okay, maybe the YES button is the one. 💕'
+    ];
+
+    /**
+     * Moves the NO button to a random touch-friendly position.
+     */
+    function moveNoButton() {
+      const areaRect = buttonArea.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const margin = 8;
+      const maxX = areaRect.width - btnRect.width - margin;
+      const maxY = areaRect.height - btnRect.height - margin;
+
+      const x = Math.max(margin, Math.random() * maxX);
+      const y = Math.max(margin, Math.random() * maxY);
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+      noBtn.style.transform = 'none';
+
+      failedNoAttempts += 1;
+      yesScale = Math.min(yesScale + 0.08, 1.8);
+      yesBtn.style.setProperty('--yes-scale', yesScale.toFixed(2));
+
+      const teaseIndex = Math.min(failedNoAttempts - 1, teaseLines.length - 1);
+      teaseMsg.textContent = teaseLines[teaseIndex];
+
+      if (failedNoAttempts >= 5) {
+        teaseMsg.textContent = 'Still trying "No"? Your heart already chose YES! 💖😄';
+      }
+    }
+
+    /**
+     * Creates floating hearts continuously after YES is pressed.
+     */
+    function startHearts() {
+      if (heartTimer) return;
+
+      heartTimer = setInterval(() => {
+        const heart = document.createElement('span');
+        heart.className = 'heart';
+        heart.textContent = Math.random() > 0.3 ? '💗' : '💖';
+
+        const left = Math.random() * 100;
+        const duration = 3500 + Math.random() * 2500;
+        const drift = `${(Math.random() - 0.5) * 110}px`;
+
+        heart.style.left = `${left}vw`;
+        heart.style.animationDuration = `${duration}ms`;
+        heart.style.setProperty('--drift', drift);
+
+        heartsLayer.appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, duration + 200);
+      }, 260);
+    }
+
+    /**
+     * Runs a simple confetti burst using canvas and requestAnimationFrame.
+     */
+    function runConfetti() {
+      const ctx = confettiCanvas.getContext('2d');
+      const particles = [];
+      const colors = ['#ff4f9a', '#ffffff', '#ffd166', '#9c89ff', '#7ee0ff'];
+
+      function resize() {
+        confettiCanvas.width = window.innerWidth * window.devicePixelRatio;
+        confettiCanvas.height = window.innerHeight * window.devicePixelRatio;
+        confettiCanvas.style.width = `${window.innerWidth}px`;
+        confettiCanvas.style.height = `${window.innerHeight}px`;
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      }
+
+      resize();
+      confettiCanvas.style.display = 'block';
+
+      for (let i = 0; i < 180; i += 1) {
+        particles.push({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * window.innerHeight,
+          size: 6 + Math.random() * 8,
+          vy: 1.5 + Math.random() * 3.5,
+          vx: -1.5 + Math.random() * 3,
+          rot: Math.random() * Math.PI,
+          vr: -0.15 + Math.random() * 0.3,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      let start = null;
+
+      function frame(ts) {
+        if (!start) start = ts;
+        const elapsed = ts - start;
+
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          ctx.restore();
+        });
+
+        if (elapsed < 3200) {
+          requestAnimationFrame(frame);
+        } else {
+          confettiCanvas.style.display = 'none';
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+      }
+
+      requestAnimationFrame(frame);
+      window.addEventListener('resize', resize, { once: true });
+    }
+
+    /**
+     * Soft background music powered by WebAudio (no external files).
+     */
+    function startMusic() {
+      if (audioCtx) return;
+
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const master = audioCtx.createGain();
+      master.gain.value = 0.03;
+      master.connect(audioCtx.destination);
+
+      const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+      let i = 0;
+
+      function playNote(freq, time, duration = 0.42) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.exponentialRampToValueAtTime(0.22, time + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+        osc.connect(gain);
+        gain.connect(master);
+
+        osc.start(time);
+        osc.stop(time + duration + 0.03);
+      }
+
+      musicInterval = setInterval(() => {
+        const now = audioCtx.currentTime;
+        playNote(notes[i % notes.length], now, 0.5);
+        i += 1;
+      }, 420);
+    }
+
+    function celebrateYes() {
+      runConfetti();
+      startHearts();
+      startMusic();
+
+      loveOverlay.classList.add('show');
+      loveOverlay.setAttribute('aria-hidden', 'false');
+
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      yesBtn.style.opacity = '0.92';
+      noBtn.style.opacity = '0.6';
+      teaseMsg.textContent = 'Best. Answer. Ever. 💞';
+    }
+
+    // NO button evasion (desktop + touch)
+    ['pointerdown', 'touchstart', 'mouseenter'].forEach((eventName) => {
+      noBtn.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        moveNoButton();
+      }, { passive: false });
+    });
+
+    yesBtn.addEventListener('click', celebrateYes);
+
+    /**
+     * Downloads the current page as a standalone HTML file.
+     */
+    function downloadGameFile() {
+      const html = `<!DOCTYPE html>\n${document.documentElement.outerHTML}`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = 'valentine-game.html';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 800);
+      teaseMsg.textContent = 'Saved! Now you can share this cute game. 💌';
+    }
+
+    downloadBtn.addEventListener('click', downloadGameFile);
+
+    // Initial placement update for very small screens.
+    window.addEventListener('resize', () => {
+      if (failedNoAttempts > 0) return;
+      noBtn.style.left = '62%';
+      noBtn.style.top = '58%';
+      noBtn.style.transform = 'translate(-50%, -50%)';
+    });
+  </script>
+</body>
+</html>
